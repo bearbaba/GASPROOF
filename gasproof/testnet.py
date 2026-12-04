@@ -50,7 +50,8 @@ def inspect(txid,receipt,status):
     return result|{"classification":"FINALIZED_RECEIPT_FEE_FIELDS_OBSERVED","reason":"HISTORICAL_SETTLEMENT_EVENTS_AND_DEPLOYMENT_MAPPING_REQUIRED","fields":{k:str(v) for k,v in fields.items()},"round_count":len(receipt["roundData"]),"price_nonzero":fields["price_wei_per_unit"]>0}
 
 def collect(explicit=(),call=rpc):
-    p={"schema":1,"mode":"PUBLIC_READ_ONLY_TESTNET_OBSERVATION","network":"Bradbury","rpc":RPC,"observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"chain_id":None,"candidates":[],"discovery":"NOT_RUN","settlement_parity":"NOT_VERIFIED"}
+    # Historical endpoint candidate; never attest Phase 3 from this endpoint.
+    p={"schema":1,"mode":"PUBLIC_READ_ONLY_TESTNET_OBSERVATION","network":"Bradbury legacy public endpoint candidate","rpc":RPC,"observed_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"chain_id":None,"candidates":[],"discovery":"NOT_RUN","settlement_parity":"NOT_VERIFIED"}
     try:
         chain=call("eth_chainId",[])
         p["chain_id"]=chain

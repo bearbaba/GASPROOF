@@ -35,3 +35,5 @@ Windows and Ubuntu: 16/16 unit tests, original 2/24 complete passes (18 invarian
 ## Testnet adapter and public evidence viewer
 
 `python -m gasproof.testnet` performs a bounded read-only Bradbury observation. [First live attempt](https://github.com/bearbaba/GASPROOF/actions/runs/47312841855): 26/26 unit tests, RPC unavailable, settlement parity NOT_VERIFIED. See docs/TESTNET.md. The static public/ viewer displays the verified offline snapshot, not a live feed. Complete reports remain in pinned CI artifacts.
+
+Current network docs require the published Phase 3 node endpoint or a qualified node; the old Bradbury RPC is only a historical candidate. `python -m gasproof.chain_identity` independently observes the current documented base-chain identity and registry code presence without proving fee settlement. Website https://gasproof.vercel.app/.
