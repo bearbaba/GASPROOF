@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 from itertools import product
-from .ledger import budget_oracle,reconcile
+from .ledger import budget_oracle,reconcile,validator_bond_oracle
 
 PIN="101c31ea73c393ff1de546bdadf4addd520a56cd"
 AGREE="LEADER_RECEIPT_MAJORITY_AGREE"
@@ -46,6 +46,15 @@ def run(upstream, experimental=False):
             data=[e.model_dump(mode="json") for e in events]
             expected=budget_oracle(leader,validator,b.appealRounds,b.rotations)
             audit=reconcile(data,b.senderAddress,expected)
+            expected_bonds=validator_bond_oracle(labels,validator)
+            actual_bonds={}
+            for ev in data:
+                if ev["role"]=="APPEALANT" and ev["cost"]>0:
+                    idx=ev["round_index"]
+                    actual_bonds[idx]=actual_bonds.get(idx,0)+ev["cost"]
+            audit["checks"]["validator_bonds"]=actual_bonds==expected_bonds
+            audit["expected_bonds_by_round"]=expected_bonds
+            audit["actual_bonds_by_round"]=actual_bonds
             # Known outcomes for the two single-round official examples.
             if name=="basic":
                 audit["checks"]["known_basic_reward"]=audit["refund"]==2*validator and audit["prior_credits"]==leader+3*validator

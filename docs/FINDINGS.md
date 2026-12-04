@@ -19,3 +19,7 @@ The independent fee-pot audit checks exact balance of emitted events, not indivi
 ## Testnet evidence gate
 
 The fee simulator represents integer time-unit work accounting. A live comparison requires a finalized transaction on a fee-compatible deployment, exact consensus version and deployment identity, locked prices, round/appeal/rotation configuration, actual fee settlement, and a documented mapping of storage, receipt, message and reward routing buckets. A base-chain gas receipt alone is insufficient. See https://docs.genlayer.com/developers/decentralized-applications/fees-and-transaction-kit and https://docs.genlayer.com/api-references/genlayer-node/gen/gen_getTransactionReceipt. No Testnet evidence has been collected yet.
+
+### GP-03 extension: consecutive appeals
+
+The first experimental run recovered all four execution errors and passed 18/24 cases while preserving all 20 existing event digests. Six complex paths still failed both bond checkers: second appeal size 13 versus engine size 11. The pinned utils_round_sizes.py documents a -2 rule following an unsuccessful appeal. GASPROOF now independently reconstructs per-round validator bonds using that rule and applies matching narrow checker changes in the experimental checkout. This remains a limited offline experiment; no claim about other appeal types or deployed contracts.

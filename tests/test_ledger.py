@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from gasproof.ledger import budget_oracle,reconcile
+from gasproof.ledger import budget_oracle,reconcile,validator_bond_oracle
 
 def event(n,role,addr,**kw):
     return dict(sequence_id=n,role=role,address=addr,cost=0,earned=0,staked=0,burned=0,slashed=0)|kw
@@ -32,3 +32,8 @@ class LedgerTests(unittest.TestCase):
     def test_bool_amount(self):
         e=example();e[3]["earned"]=True
         with self.assertRaises(ValueError):reconcile(e,"s",100)
+
+    def test_first_validator_appeal(self):self.assertEqual(validator_bond_oracle(["NORMAL","APPEAL_VALIDATOR_SUCCESSFUL"],200),{1:1400})
+    def test_consecutive_appeal_brake(self):self.assertEqual(validator_bond_oracle(["NORMAL","APPEAL_VALIDATOR_UNSUCCESSFUL","APPEAL_VALIDATOR_SUCCESSFUL"],200),{1:1400,2:2200})
+    def test_unsupported_appeal(self):
+        with self.assertRaises(ValueError):validator_bond_oracle(["NORMAL","APPEAL_LEADER_SUCCESSFUL"],200)

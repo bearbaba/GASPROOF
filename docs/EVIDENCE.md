@@ -5,3 +5,5 @@
 ## Full matrix, 2026-12-04
 
 [Source 38c225219a92336161660b2cea5b948b82cbd5c3](https://github.com/bearbaba/GASPROOF/tree/38c225219a92336161660b2cea5b948b82cbd5c3), [run 47309942623](https://github.com/bearbaba/GASPROOF/actions/runs/47309942623). 13 unit tests passed; 24 scenario attempts, 2 full passes, 18 upstream invariant failures, 4 execution exceptions. 128/128 independent checks passed on the 20 executed cases only. Digest f5b43d6b956771416ab39f30845484c040e75f93b166c3140dee4d0846968846. CI correctly failed because not all scenarios passed. No upstream edits. See FINDINGS.md for distinctions and limitations.
+
+- [Paired experiment v1](https://github.com/bearbaba/GASPROOF/actions/runs/47310676209), source b4e38bb8b8f9adf2ae70815e57d2a1859ed97d9b: Ubuntu original 2/24, experiment 18/24, 0 execution errors, all 20 existing event hashes unchanged; 6 complex paths remained red due to committee 13 vs 11. Next revision incorporates the documented -2 rule in independent bond oracle and local checker experiment.

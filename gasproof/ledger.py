@@ -40,3 +40,17 @@ def reconcile(events, sender, expected_deposit):
       "exact_fee_pot":residue==refund and residue>=0,
     }
     return {"checks":checks,"deposit":sender_deposit,"appeal_bonds":bonds,"prior_credits":credits_before_refund,"bond_burns":bond_burns,"stake_burns":stake_burns,"refund":refund,"expected_refund":residue,"delta":residue-refund}
+
+
+def validator_bond_oracle(labels, validator):
+    """Independent limited-domain oracle: only validator appeals, at most eight."""
+    bonds={}
+    for i,label in enumerate(labels):
+        if label.startswith("APPEAL_"):
+            if not label.startswith("APPEAL_VALIDATOR_") or len(bonds)>=8:
+                raise ValueError("outside oracle scope")
+            size=6*2**len(bonds)+1
+            if i and labels[i-1].startswith("APPEAL_") and "UNSUCCESSFUL" in labels[i-1]:
+                size-=2
+            bonds[i]=size*validator
+    return bonds
