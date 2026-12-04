@@ -1,3 +1,15 @@
-# GASPROOF
+# GASPROOF — Fee Distribution Verification Lab
 
-Independent fee-distribution verification lab for GenLayer's official simulator.
+Independent verification of the official GenLayer fee simulator, pinned to [101c31e](https://github.com/genlayerlabs/genlayer-fee-distribution-simulator/tree/101c31ea73c393ff1de546bdadf4addd520a56cd).
+
+The initial campaign runs the actual upstream engine for four official example paths across six timeout pairs, checks the upstream invariant checker's returned boolean (not merely its process exit code), and independently reconstructs the integer sender budget and fee pot from emitted events. Validator stake penalties are separate from appeal-bond burns. Known basic/timeout outcomes are independently checked. Mutation unit tests exercise detection of altered credits, refunds, deposits, recipients and sequence IDs.
+
+## Reproduce
+Python 3.12. Clone the upstream repo into upstream, checkout the pinned commit above, install its requirements, then run:
+```sh
+python -m unittest discover -s tests -v
+python -m gasproof.campaign --upstream upstream
+```
+See CI for executed outcomes. The JSON report preserves failures and distinguishes offline time-unit accounting from on-chain gas. No real tokens, signatures, network transaction or Testnet settlement verified. Testnet comparison requires compatible finalized fee-event evidence, not a generic explorer gas-used field.
+
+Proposed category: Gas Fees Simulator Tests. This initial offline campaign is not a completed Testnet submission.

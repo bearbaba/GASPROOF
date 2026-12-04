@@ -1,0 +1,7 @@
+# Independent audit scope
+
+Upstream source is pinned, not vendored or rewritten. Round-size schedules are reconstructed as 6*2^i-1 (normal) and 6*2^i+1 (appeal), bounded to eight appeals. The independent budget uses funded rotations and a 5/2 integer-floor appeal reward, reserving profit above principal. The event-level conservation check uses sender deposits plus observed appeal bonds minus all prior earned credits and appellant bond burns, excluding validator stake-level burns, to derive the final sender refund. It cannot independently prove individual appeal entitlement from conservation alone.
+
+Each of four example paths is run with six timeout pairs including odd and small integers. Explicit synthetic addresses are deterministic. Upstream invariant checker returns (success, violations); both are retained. Only exact integer equality is used in independent accounting, without the upstream tolerance. Report contains scenario provenance, totals, labels and event digests. No finding is claimed until executed logs are examined. No Testnet claims; on-chain fee buckets and contract versions must be aligned before comparison.
+
+Sources: [examples](https://github.com/genlayerlabs/genlayer-fee-distribution-simulator/tree/101c31ea73c393ff1de546bdadf4addd520a56cd/examples), [budget and refund implementation](https://github.com/genlayerlabs/genlayer-fee-distribution-simulator/tree/101c31ea73c393ff1de546bdadf4addd520a56cd/src/fee_simulator).
