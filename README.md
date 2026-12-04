@@ -25,3 +25,9 @@ Proposed category: Gas Fees Simulator Tests. This initial offline campaign is no
 ## Paired experimental campaign
 
 A separate checkout of the same upstream commit receives four exact text edits covering three findings. No change to the official repository. Run `python -m gasproof.campaign --upstream experiment --experimental --out experimental.json` after cloning a second clean pinned checkout. Compare with `python -m gasproof.compare baseline.json experimental.json`. CI preserves expected-red baseline and fails unless the comparison gate passes. The narrow checker experiments cover the selected validator appeal paths only; they are not a general upstream fix or evidence of Solidity parity.
+
+## Verified offline release
+
+[Immutable source](https://github.com/bearbaba/GASPROOF/tree/ea86e2a0b4b87c8924b7a82175ea8d8ae4bac80b) · [Paired CI evidence](https://github.com/bearbaba/GASPROOF/actions/runs/47310892109) · [Release](docs/RELEASE.md).
+
+Windows and Ubuntu: 16/16 unit tests, original 2/24 complete passes (18 invariant failures and 4 execution errors), experimental 24/24, 180/180 independent checks, 20/20 existing event digests preserved. Both platforms produced identical report digests. Download the standalone HTML and JSON reports from CI artifacts. This is an offline experimental result, not upstream acceptance or Testnet validation.

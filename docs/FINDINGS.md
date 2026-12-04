@@ -23,3 +23,5 @@ The fee simulator represents integer time-unit work accounting. A live compariso
 ### GP-03 extension: consecutive appeals
 
 The first experimental run recovered all four execution errors and passed 18/24 cases while preserving all 20 existing event digests. Six complex paths still failed both bond checkers: second appeal size 13 versus engine size 11. The pinned utils_round_sizes.py documents a -2 rule following an unsuccessful appeal. GASPROOF now independently reconstructs per-round validator bonds using that rule and applies matching narrow checker changes in the experimental checkout. This remains a limited offline experiment; no claim about other appeal types or deployed contracts.
+
+Final paired experiment: all 24 selected cases pass after the isolated changes, 180/180 independent checks, 20 existing ledgers retain exact event hashes. Both Windows and Ubuntu confirm the same result. The correction is deliberately restricted to the tested scenarios; this is not general proof of all fee paths, upstream acceptance, or deployed Solidity parity. [Evidence](https://github.com/bearbaba/GASPROOF/actions/runs/47310892109).
