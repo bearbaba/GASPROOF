@@ -11,3 +11,5 @@
 ## Paired experiment v2 — verified
 
 2026-12-04, source ea86e2a0b4b87c8924b7a82175ea8d8ae4bac80b, [run 47310892109](https://github.com/bearbaba/GASPROOF/actions/runs/47310892109): both jobs SUCCESS. 16 unit tests per OS. Baseline: 24 attempted, 2 pass, 4 execution errors, 148/148 independent checks on 20 executed cases. Experimental: 24/24, 0 execution errors, 180/180 independent checks. Twenty existing event digests unchanged. Baseline SHA-256 66c67cdc5f80cf140bba1aa4c24f136893605d3593559a2ad5691508a367bd8f; experimental SHA-256 576fc6191269dc9c111642969d128d248b115f5c0947fa6ee630cce17426b34d; both identical across OS. Artifact IDs: Ubuntu 15827254633, Windows 15827359653. No live Testnet receipt or settlement reconciliation yet.
+
+- [Public Testnet evidence run 47312841855](https://github.com/bearbaba/GASPROOF/actions/runs/47312841855), source d47a930b3e15052a2e2a6bcdc8ce7b438415300b: 26 unit tests passed. Bradbury chain ID unavailable; no receipt candidates collected; settlement parity NOT_VERIFIED. A successful workflow means the observation was recorded, not that RPC or settlement was verified.

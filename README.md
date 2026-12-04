@@ -31,3 +31,7 @@ A separate checkout of the same upstream commit receives four exact text edits c
 [Immutable source](https://github.com/bearbaba/GASPROOF/tree/ea86e2a0b4b87c8924b7a82175ea8d8ae4bac80b) · [Paired CI evidence](https://github.com/bearbaba/GASPROOF/actions/runs/47310892109) · [Release](docs/RELEASE.md).
 
 Windows and Ubuntu: 16/16 unit tests, original 2/24 complete passes (18 invariant failures and 4 execution errors), experimental 24/24, 180/180 independent checks, 20/20 existing event digests preserved. Both platforms produced identical report digests. Download the standalone HTML and JSON reports from CI artifacts. This is an offline experimental result, not upstream acceptance or Testnet validation.
+
+## Testnet adapter and public evidence viewer
+
+`python -m gasproof.testnet` performs a bounded read-only Bradbury observation. [First live attempt](https://github.com/bearbaba/GASPROOF/actions/runs/47312841855): 26/26 unit tests, RPC unavailable, settlement parity NOT_VERIFIED. See docs/TESTNET.md. The static public/ viewer displays the verified offline snapshot, not a live feed. Complete reports remain in pinned CI artifacts.
