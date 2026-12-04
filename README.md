@@ -17,3 +17,7 @@ Proposed category: Gas Fees Simulator Tests. This initial offline campaign is no
 ## Initial observation
 
 [Initial CI](https://github.com/bearbaba/GASPROOF/actions/runs/47309726089): 13 independent ledger unit tests passed. The actual pinned simulator raised a Pydantic integer validation error in leader_timeout_50_percent.py for a fractional earned value 50.5. The harness now records each scenario exception independently, preserving failure evidence instead of aborting before report creation. This is an offline simulator observation, not an on-chain finding.
+
+## Full matrix results
+
+[Verified run](https://github.com/bearbaba/GASPROOF/actions/runs/47309942623): 24 attempted, 2 full passes, 18 upstream invariant failures, 4 execution errors. 128/128 independent ledger checks passed on the 20 executed scenarios. See [findings](docs/FINDINGS.md). The red CI status is intentional evidence of failed cases, not a release success claim. Testnet parity not verified.
