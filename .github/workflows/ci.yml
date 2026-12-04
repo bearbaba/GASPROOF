@@ -1,11 +1,16 @@
-name: Pinned simulator verification
+name: Paired simulator verification
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   campaign:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONHASHSEED: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -14,14 +19,31 @@ jobs:
           ref: 101c31ea73c393ff1de546bdadf4addd520a56cd
           path: upstream
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: genlayerlabs/genlayer-fee-distribution-simulator
+          ref: 101c31ea73c393ff1de546bdadf4addd520a56cd
+          path: experiment
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
       - run: python -m pip install -r upstream/requirements.txt
-      - run: python -m gasproof.campaign --upstream upstream
+      - name: Preserve expected-red baseline
+        run: python -m gasproof.campaign --upstream upstream --out baseline.json
+        continue-on-error: true
+      - name: Execute experimental changes
+        run: python -m gasproof.campaign --upstream experiment --experimental --out experimental.json
+        continue-on-error: true
+      - name: Compare paired evidence
+        run: python -m gasproof.compare baseline.json experimental.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gasproof-campaign
-          path: gasproof-report.json
+          name: gasproof-paired-${{ matrix.os }}
+          path: |
+            baseline.json
+            experimental.json
+            comparison.json
+            index.html

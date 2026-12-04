@@ -21,3 +21,7 @@ Proposed category: Gas Fees Simulator Tests. This initial offline campaign is no
 ## Full matrix results
 
 [Verified run](https://github.com/bearbaba/GASPROOF/actions/runs/47309942623): 24 attempted, 2 full passes, 18 upstream invariant failures, 4 execution errors. 128/128 independent ledger checks passed on the 20 executed scenarios. See [findings](docs/FINDINGS.md). The red CI status is intentional evidence of failed cases, not a release success claim. Testnet parity not verified.
+
+## Paired experimental campaign
+
+A separate checkout of the same upstream commit receives four exact text edits covering three findings. No change to the official repository. Run `python -m gasproof.campaign --upstream experiment --experimental --out experimental.json` after cloning a second clean pinned checkout. Compare with `python -m gasproof.compare baseline.json experimental.json`. CI preserves expected-red baseline and fails unless the comparison gate passes. The narrow checker experiments cover the selected validator appeal paths only; they are not a general upstream fix or evidence of Solidity parity.

@@ -1,4 +1,9 @@
 __pycache__/
 .venv/
 upstream/
+experiment/
 gasproof-report.json
+baseline.json
+experimental.json
+comparison.json
+index.html

@@ -22,11 +22,15 @@ PARAMS=[(100,200),(101,201),(1,1),(17,3),(999,1001),(200,100)]
 def canonical(p):
     return json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()
 
-def run(upstream):
+def run(upstream, experimental=False):
     upstream=Path(upstream).resolve()
     sha=subprocess.check_output(["git","-C",str(upstream),"rev-parse","HEAD"],text=True).strip()
     if sha!=PIN or subprocess.check_output(["git","-C",str(upstream),"status","--porcelain","--untracked-files=no"],text=True).strip():
         raise ValueError("Upstream checkout must match pinned clean source")
+    patch_digest=None
+    if experimental:
+        from .experiment import apply
+        patch_digest=hashlib.sha256(apply(upstream).encode()).hexdigest()
     sys.path.insert(0,str(upstream))
     from src.fee_simulator.core.path_to_transaction import path_to_transaction_results
     from src.fee_simulator.core.transaction_processing import process_transaction
@@ -51,15 +55,16 @@ def run(upstream):
         except Exception as exc:
             # A rejected simulator scenario is evidence; never drop it or mark it PASS.
             rows.append({"id":f"{name}-{leader}-{validator}","path":path,"leader_timeout":leader,"validator_timeout":validator,"status":"EXECUTION_ERROR","error_type":type(exc).__name__,"error":str(exc)[:2000],"upstream_ok":False,"upstream_violations":[],"audit":{"checks":{}},"pass":False})
-    p={"schema":1,"mode":"PINNED_OFFICIAL_SIMULATOR_OFFLINE","upstream_commit":PIN,"unit":"simulator_integer_time_unit","live_testnet":"NOT_RUN","rows":rows,"summary":{"scenarios":len(rows),"passed":sum(r["pass"] for r in rows),"execution_errors":sum(r.get("status")=="EXECUTION_ERROR" for r in rows),"independent_checks":sum(len(r["audit"]["checks"]) for r in rows),"independent_passed":sum(sum(r["audit"]["checks"].values()) for r in rows)}}
+    p={"schema":1,"mode":"EXPERIMENTAL_LOCAL_PATCH" if experimental else "PINNED_OFFICIAL_SIMULATOR_OFFLINE","patch_sha256":patch_digest,"upstream_commit":PIN,"unit":"simulator_integer_time_unit","live_testnet":"NOT_RUN","rows":rows,"summary":{"scenarios":len(rows),"passed":sum(r["pass"] for r in rows),"execution_errors":sum(r.get("status")=="EXECUTION_ERROR" for r in rows),"independent_checks":sum(len(r["audit"]["checks"]) for r in rows),"independent_passed":sum(sum(r["audit"]["checks"].values()) for r in rows)}}
     return {"payload":p,"sha256":hashlib.sha256(canonical(p)).hexdigest()}
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--upstream",required=True)
+    parser.add_argument("--experimental",action="store_true")
     parser.add_argument("--out",default="gasproof-report.json")
     a=parser.parse_args()
-    r=run(a.upstream)
+    r=run(a.upstream,a.experimental)
     with Path(a.out).open("x",encoding="utf8") as f:
         json.dump(r,f,indent=2)
     print(json.dumps(r["payload"]["summary"]),r["sha256"])
