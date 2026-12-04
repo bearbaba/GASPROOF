@@ -13,3 +13,7 @@ python -m gasproof.campaign --upstream upstream
 See CI for executed outcomes. The JSON report preserves failures and distinguishes offline time-unit accounting from on-chain gas. No real tokens, signatures, network transaction or Testnet settlement verified. Testnet comparison requires compatible finalized fee-event evidence, not a generic explorer gas-used field.
 
 Proposed category: Gas Fees Simulator Tests. This initial offline campaign is not a completed Testnet submission.
+
+## Initial observation
+
+[Initial CI](https://github.com/bearbaba/GASPROOF/actions/runs/47309726089): 13 independent ledger unit tests passed. The actual pinned simulator raised a Pydantic integer validation error in leader_timeout_50_percent.py for a fractional earned value 50.5. The harness now records each scenario exception independently, preserving failure evidence instead of aborting before report creation. This is an offline simulator observation, not an on-chain finding.

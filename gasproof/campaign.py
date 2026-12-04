@@ -35,19 +35,23 @@ def run(upstream):
     rows=[]
     for (name,nodes),(leader,validator) in product(SCENARIOS.items(),PARAMS):
         path=["START",*nodes,"END"]
-        tx,b=path_to_transaction_results(path=path,addresses=addresses,sender_address=addresses[-1],appealant_address=addresses[-2],leader_timeout=leader,validators_timeout=validator)
-        events,labels=process_transaction(addresses,tx,b)
-        ok,violations=check_all_invariants(events,b,tx,labels)
-        data=[e.model_dump(mode="json") for e in events]
-        expected=budget_oracle(leader,validator,b.appealRounds,b.rotations)
-        audit=reconcile(data,b.senderAddress,expected)
-        # Known outcomes for the two single-round official examples.
-        if name=="basic":
-            audit["checks"]["known_basic_reward"]=audit["refund"]==2*validator and audit["prior_credits"]==leader+3*validator
-        if name=="timeout":
-            audit["checks"]["known_timeout_reward"]=audit["prior_credits"]==leader//2 and audit["refund"]==expected-leader//2
-        rows.append({"id":f"{name}-{leader}-{validator}","path":path,"leader_timeout":leader,"validator_timeout":validator,"budget":b.model_dump(mode="json"),"round_labels":labels,"event_count":len(data),"events_sha256":hashlib.sha256(canonical(data)).hexdigest(),"audit":audit,"upstream_ok":ok,"upstream_violations":violations,"pass":bool(ok and all(audit["checks"].values()))})
-    p={"schema":1,"mode":"PINNED_OFFICIAL_SIMULATOR_OFFLINE","upstream_commit":PIN,"unit":"simulator_integer_time_unit","live_testnet":"NOT_RUN","rows":rows,"summary":{"scenarios":len(rows),"passed":sum(r["pass"] for r in rows),"independent_checks":sum(len(r["audit"]["checks"]) for r in rows),"independent_passed":sum(sum(r["audit"]["checks"].values()) for r in rows)}}
+        try:
+            tx,b=path_to_transaction_results(path=path,addresses=addresses,sender_address=addresses[-1],appealant_address=addresses[-2],leader_timeout=leader,validators_timeout=validator)
+            events,labels=process_transaction(addresses,tx,b)
+            ok,violations=check_all_invariants(events,b,tx,labels)
+            data=[e.model_dump(mode="json") for e in events]
+            expected=budget_oracle(leader,validator,b.appealRounds,b.rotations)
+            audit=reconcile(data,b.senderAddress,expected)
+            # Known outcomes for the two single-round official examples.
+            if name=="basic":
+                audit["checks"]["known_basic_reward"]=audit["refund"]==2*validator and audit["prior_credits"]==leader+3*validator
+            if name=="timeout":
+                audit["checks"]["known_timeout_reward"]=audit["prior_credits"]==leader//2 and audit["refund"]==expected-leader//2
+            rows.append({"id":f"{name}-{leader}-{validator}","path":path,"leader_timeout":leader,"validator_timeout":validator,"budget":b.model_dump(mode="json"),"round_labels":labels,"event_count":len(data),"events_sha256":hashlib.sha256(canonical(data)).hexdigest(),"audit":audit,"upstream_ok":ok,"upstream_violations":violations,"pass":bool(ok and all(audit["checks"].values()))})
+        except Exception as exc:
+            # A rejected simulator scenario is evidence; never drop it or mark it PASS.
+            rows.append({"id":f"{name}-{leader}-{validator}","path":path,"leader_timeout":leader,"validator_timeout":validator,"status":"EXECUTION_ERROR","error_type":type(exc).__name__,"error":str(exc)[:2000],"upstream_ok":False,"upstream_violations":[],"audit":{"checks":{}},"pass":False})
+    p={"schema":1,"mode":"PINNED_OFFICIAL_SIMULATOR_OFFLINE","upstream_commit":PIN,"unit":"simulator_integer_time_unit","live_testnet":"NOT_RUN","rows":rows,"summary":{"scenarios":len(rows),"passed":sum(r["pass"] for r in rows),"execution_errors":sum(r.get("status")=="EXECUTION_ERROR" for r in rows),"independent_checks":sum(len(r["audit"]["checks"]) for r in rows),"independent_passed":sum(sum(r["audit"]["checks"].values()) for r in rows)}}
     return {"payload":p,"sha256":hashlib.sha256(canonical(p)).hexdigest()}
 
 def main():
@@ -61,7 +65,7 @@ def main():
     print(json.dumps(r["payload"]["summary"]),r["sha256"])
     for row in r["payload"]["rows"]:
         if not row["pass"]:
-            print(row["id"],row["upstream_violations"],[k for k,v in row["audit"]["checks"].items() if not v])
+            print(row["id"],row.get("error",""),row["upstream_violations"],[k for k,v in row["audit"]["checks"].items() if not v])
     return int(r["payload"]["summary"]["scenarios"]!=r["payload"]["summary"]["passed"])
 if __name__=="__main__":
     raise SystemExit(main())
