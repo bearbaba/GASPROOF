@@ -8,7 +8,7 @@ state was re-read after every step.
 
 ## Probe contract
 
-`FeeCounter` (source reproduced in the submission package): one
+`FeeCounter` (source: `probe/fee_counter.py` in this repository): one
 `u256` counter, deterministic `increment()` write with no value
 transfer and no LLM call, `get_count()` view. The only variable
 between the two contrast writes is whether a fees distribution is
